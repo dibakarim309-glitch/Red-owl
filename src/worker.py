@@ -144,6 +144,10 @@ def payment_health():
         return jsonify({
             "payment_module": "loaded",
             "environment_type": env_type,
+            "available_payment_names": [
+                name for name in dir(env)
+                if "INTASEND" in name.upper()
+            ],
             "publishable_key_configured": publishable,
             "secret_key_configured": secret,
             "webhook_challenge_configured": challenge
