@@ -90,6 +90,45 @@ footer { text-align:center;padding:25px;color:#82909e }
     <div id="result" aria-live="polite"></div>
   </section>
 
+
+<section class="card" id="subscriptions">
+  <h2>🦉 RED OWL SUBSCRIPTIONS</h2>
+  <p class="muted">Choose the protection plan that suits you.
+  Payments will be enabled after checkout integration.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Free</h2>
+      <h3>KSh 0 / month</h3>
+      <p>Basic Link Defence inspections.</p>
+      <p>Basic security results.</p>
+      <button onclick="selectPlan('Free', 0)">Choose Free</button>
+    </div>
+
+    <div class="card">
+      <h2>Pro</h2>
+      <h3>KSh 999 / month</h3>
+      <p>Expanded scan history.</p>
+      <p>Downloadable reports when available.</p>
+      <p>Detailed security guidance.</p>
+      <button onclick="selectPlan('Pro', 999)">Choose Pro</button>
+    </div>
+
+    <div class="card">
+      <h2>Business</h2>
+      <h3>KSh 2,499 / month</h3>
+      <p>Business security dashboard.</p>
+      <p>Team access when available.</p>
+      <p>Business security reports.</p>
+      <button onclick="selectPlan('Business', 2499)">Choose Business</button>
+    </div>
+  </div>
+
+  <p id="plan-message" class="muted" aria-live="polite">
+    Select a plan to see its details.
+  </p>
+</section>
+
 <h2>Safety controls</h2>
     <p class="muted">
       Defensive mode enabled. No external attacks, automatic
@@ -103,6 +142,20 @@ footer { text-align:center;padding:25px;color:#82909e }
 </footer>
 
 <script>
+
+function selectPlan(name, price) {
+  const message = document.getElementById("plan-message");
+
+  if (price === 0) {
+    message.textContent =
+      "Free plan selected. Basic Link Defence remains available.";
+  } else {
+    message.textContent =
+      name + " selected: KSh " + price +
+      " per month. Secure payment checkout is not enabled yet.";
+  }
+}
+
 async function loadStatus() {
   const el = document.getElementById("system");
   try {

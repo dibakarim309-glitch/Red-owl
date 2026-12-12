@@ -50,6 +50,37 @@ def modules():
         ]
     })
 
+@app.get("/api/database-health")
+def database_health():
+    try:
+        db = request.environ["workers.env"].DB
+
+        result = run_sync(
+            db.prepare("""
+                SELECT COUNT(*) AS table_count
+                FROM sqlite_master
+                WHERE type = 'table'
+                AND name IN (?, ?, ?)
+            """).bind("customers", "subscriptions", "payments").first("table_count")
+        )
+
+        count = int(result)
+
+        return jsonify({
+            "database": "connected",
+            "expected_tables": 3,
+            "found_tables": count,
+            "healthy": count == 3
+        })
+
+    except Exception:
+        app.logger.exception("D1 database health check failed")
+        return jsonify({
+            "database": "unavailable",
+            "error": "Database health check failed"
+        }), 503
+
+
 @app.post("/api/website-audit")
 def website_audit():
     return jsonify({
