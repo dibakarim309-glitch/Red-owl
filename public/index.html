@@ -110,7 +110,7 @@ footer { text-align:center;padding:25px;color:#82909e }
       <h3>KSh 0 / month</h3>
       <p>Basic Link Defence inspections.</p>
       <p>Basic security results.</p>
-      <button onclick="selectPlan('Free', 0)">Choose Free</button>
+      <button id="choose-free">Choose Free</button>
     </div>
 
     <div class="card">
@@ -119,7 +119,7 @@ footer { text-align:center;padding:25px;color:#82909e }
       <p>Expanded scan history.</p>
       <p>Downloadable reports when available.</p>
       <p>Detailed security guidance.</p>
-      <button onclick="selectPlan('Pro', 999)">Choose Pro</button>
+      <button id="choose-pro">Choose Pro</button>
     </div>
 
     <div class="card">
@@ -128,7 +128,7 @@ footer { text-align:center;padding:25px;color:#82909e }
       <p>Business security dashboard.</p>
       <p>Team access when available.</p>
       <p>Business security reports.</p>
-      <button onclick="selectPlan('Business', 2499)">Choose Business</button>
+      <button id="choose-business">Choose Business</button>
     </div>
   </div>
 
@@ -163,6 +163,11 @@ function selectPlan(name, price) {
       " per month. Secure payment checkout is not enabled yet.";
   }
 }
+
+
+document.getElementById("choose-free").addEventListener("click", () => selectPlan("Free", 0));
+document.getElementById("choose-pro").addEventListener("click", () => selectPlan("Pro", 999));
+document.getElementById("choose-business").addEventListener("click", () => selectPlan("Business", 2499));
 
 async function loadStatus() {
   const el = document.getElementById("system");
