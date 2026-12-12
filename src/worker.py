@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request, Response
-from workers import wsgi, env as worker_env
+from workers import wsgi, WorkerEntrypoint
 from pyodide.ffi import run_sync
 
 from red_owl_phishing import inspect_url as inspect
@@ -156,4 +156,6 @@ def frontend(path=""):
         headers=asset_response.headers
     )
 
-Default = wsgi.entrypoint(app)
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        return await wsgi.fetch(app, request, self.env)
