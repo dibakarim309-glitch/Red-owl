@@ -131,8 +131,8 @@ def payment_health():
         env_type = type(env).__name__
 
         def configured(name):
-            value = getattr(env, name, None)
-            return value is not None
+            value = app.config.get(name)
+            return isinstance(value, str) and bool(value.strip())
 
         stage = "check_publishable_key"
         publishable = configured("INTASEND_PUBLISHABLE_KEY")
@@ -180,5 +180,15 @@ def frontend(path=""):
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        for name in (
+            "INTASEND_PUBLISHABLE_KEY",
+            "INTASEND_SECRET_KEY",
+            "INTASEND_WEBHOOK_CHALLENGE",
+        ):
+            try:
+                app.config[name] = getattr(self.env, name)
+            except Exception:
+                app.config[name] = None
+
         app.config["WORKERS_ENV"] = self.env
         return await wsgi.fetch(app, request, self.env)

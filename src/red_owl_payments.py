@@ -8,11 +8,11 @@ INTASEND_API = "https://api.intasend.com/api/v1/"
 
 def intasend_request(env, method, endpoint, payload=None, use_secret=True):
     if use_secret:
-        key = env.INTASEND_SECRET_KEY
+        key = env.get("INTASEND_SECRET_KEY")
         auth_header = "Authorization"
         auth_value = f"Bearer {key}"
     else:
-        key = env.INTASEND_PUBLISHABLE_KEY
+        key = env.get("INTASEND_PUBLISHABLE_KEY")
         auth_header = "X-IntaSend-Public-API-Key"
         auth_value = str(key)
 
