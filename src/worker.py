@@ -1,0 +1,105 @@
+from flask import Flask, jsonify, request, Response
+from workers import wsgi
+from pyodide.ffi import run_sync
+
+from red_owl_phishing import inspect_url as inspect
+
+app = Flask(__name__)
+
+@app.after_request
+def security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+@app.get("/api/status")
+def status():
+    return jsonify({
+        "name": "RED OWL",
+        "version": "3.0",
+        "status": "operational",
+        "mode": "defensive",
+        "platform": "Cloudflare Workers"
+    })
+
+@app.get("/api/modules")
+def modules():
+    return jsonify({
+        "modules": [
+            {
+                "name": "Link Defence",
+                "status": "available",
+                "description": "Offline phishing URL inspection"
+            },
+            {
+                "name": "System Monitor",
+                "status": "unavailable",
+                "description": "Local-only monitoring is not available in the cloud"
+            },
+            {
+                "name": "File Protection",
+                "status": "planned",
+                "description": "Defensive file scanning"
+            },
+            {
+                "name": "Website Audit",
+                "status": "disabled",
+                "description": "Disabled on the public deployment"
+            }
+        ]
+    })
+
+@app.post("/api/website-audit")
+def website_audit():
+    return jsonify({
+        "error": "Website Audit is disabled on the public demo."
+    }), 503
+
+@app.post("/api/inspect-url")
+def inspect_endpoint():
+    if not request.is_json:
+        return jsonify({"error": "JSON request required"}), 415
+
+    data = request.get_json(silent=True) or {}
+    url = data.get("url")
+
+    if not isinstance(url, str) or not url.strip():
+        return jsonify({"error": "A URL is required"}), 400
+
+    if len(url) > 2048:
+        return jsonify({"error": "URL is too long"}), 400
+
+    findings, score, host = inspect(url)
+
+    if score >= 50:
+        verdict = "HIGH RISK"
+    elif score >= 20:
+        verdict = "CAUTION"
+    else:
+        verdict = "NO OBVIOUS STRUCTURAL WARNING"
+
+    return jsonify({
+        "domain": host or "Invalid",
+        "score": score,
+        "verdict": verdict,
+        "findings": findings,
+        "disclaimer": "Heuristic inspection only; not proof of safety."
+    })
+
+@app.get("/")
+@app.get("/<path:path>")
+def frontend(path=""):
+    assets = request.environ["workers.env"].ASSETS
+    asset_response = run_sync(
+        assets.fetch(f"https://assets.local/{path}")
+    )
+    body = run_sync(asset_response.bytes())
+
+    return Response(
+        body,
+        status=asset_response.status,
+        headers=asset_response.headers
+    )
+
+Default = wsgi.entrypoint(app)

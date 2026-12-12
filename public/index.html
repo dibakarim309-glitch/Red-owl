@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RED OWL | Security Centre</title>
+<style>
+* { box-sizing:border-box }
+body {
+  margin:0;
+  background:#10151b;
+  color:#edf2f7;
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:25px;
+  background:#19232d;
+  border-bottom:2px solid #a83232;
+}
+h1 { margin:0;color:#ff5555;letter-spacing:3px }
+header p,.muted { color:#aab7c4 }
+main { max-width:950px;margin:auto;padding:24px }
+.card {
+  background:#1b2631;
+  border:1px solid #344454;
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:16px;
+}
+h2 { color:#ff7777;font-size:18px }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+input {
+  width:100%;
+  padding:13px;
+  background:#10151b;
+  border:1px solid #536477;
+  border-radius:7px;
+  color:white;
+  margin:10px 0;
+}
+button {
+  background:#a83232;
+  color:white;
+  border:0;
+  padding:12px 20px;
+  border-radius:7px;
+  cursor:pointer;
+}
+button:disabled { opacity:.5;cursor:wait }
+pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#10151b;
+  padding:15px;
+  border-radius:8px;
+  color:#d7e1eb;
+}
+.status { color:#75e6a0 }
+footer { text-align:center;padding:25px;color:#82909e }
+</style>
+</head>
+<body>
+<header>
+  <h1>🦉 RED OWL</h1>
+  <p>PERSONAL CYBERSECURITY CENTRE · VERSION 3.0</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>System status</h2>
+    <p id="system" class="muted">Connecting to Red Owl...</p>
+  </section>
+
+  <h2>Security modules</h2>
+  <div class="grid" id="modules">
+    <div class="card">Loading modules...</div>
+  </div>
+
+  <section class="card">
+    <h2>🔗 Link Defence</h2>
+    <p class="muted">Inspect a sample or publicly shareable URL.
+    Inspection is offline and does not visit the website.</p>
+    <input id="url" type="url"
+      placeholder="https://example.com/login">
+    <button id="scan" onclick="inspectURL()">Inspect URL</button>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+<h2>Safety controls</h2>
+    <p class="muted">
+      Defensive mode enabled. No external attacks, automatic
+      deletion, or credential collection.
+    </p>
+  </section>
+</main>
+
+<footer>
+  RED OWL · Think defensively. Test with permission. Protect responsibly.
+</footer>
+
+<script>
+async function loadStatus() {
+  const el = document.getElementById("system");
+  try {
+    const r = await fetch("/api/status");
+    if (!r.ok) throw new Error("Backend unavailable");
+    const d = await r.json();
+    el.className = "status";
+    el.textContent =
+      "● " + d.name + " " + d.version +
+      " — " + d.status + " — " + d.mode +
+      " mode — Python " + d.python;
+  } catch(e) {
+    el.textContent = "Backend connection failed: " + e.message;
+  }
+}
+
+async function loadModules() {
+  const container = document.getElementById("modules");
+  try {
+    const r = await fetch("/api/modules");
+    if (!r.ok) throw new Error("Could not load modules");
+    const d = await r.json();
+    container.replaceChildren();
+
+    d.modules.forEach(m => {
+      const card = document.createElement("section");
+      card.className = "card";
+
+      const title = document.createElement("h2");
+      title.textContent = m.name;
+
+      const description = document.createElement("p");
+      description.textContent = m.description;
+
+      const status = document.createElement("p");
+      status.className = "status";
+      status.textContent = "Status: " + m.status;
+
+      card.append(title, description, status);
+      container.append(card);
+    });
+  } catch(e) {
+    container.textContent = e.message;
+  }
+}
+
+async function inspectURL() {
+  const url = document.getElementById("url").value.trim();
+  const result = document.getElementById("result");
+  const button = document.getElementById("scan");
+
+  if (!url) {
+    result.textContent = "Enter a URL first.";
+    return;
+  }
+
+  button.disabled = true;
+  result.textContent = "Inspecting...";
+
+  try {
+    const r = await fetch("/api/inspect-url", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url})
+    });
+
+    const d = await r.json();
+
+    if (!r.ok) throw new Error(d.error || "Inspection failed");
+
+    result.replaceChildren();
+
+    const heading = document.createElement("h2");
+    heading.textContent = d.verdict;
+
+    const score = document.createElement("p");
+    score.textContent = "Heuristic score: " + d.score + "/100";
+
+    const domain = document.createElement("p");
+    domain.textContent = "Domain: " + d.domain;
+
+    const findings = document.createElement("pre");
+    findings.textContent = d.findings.map(x => "• " + x).join("\n");
+
+    const disclaimer = document.createElement("p");
+    disclaimer.className = "muted";
+    disclaimer.textContent = d.disclaimer;
+
+    result.append(heading, score, domain, findings, disclaimer);
+  } catch(e) {
+    result.textContent = "Error: " + e.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+
+loadStatus();
+loadModules();
+</script>
+</body>
+</html>

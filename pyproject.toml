@@ -1,0 +1,14 @@
+[project]
+name = "red-owl"
+version = "1.0.0"
+description = "Red Owl defensive cybersecurity dashboard"
+requires-python = ">=3.13"
+dependencies = [
+    "flask"
+]
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk"
+]
