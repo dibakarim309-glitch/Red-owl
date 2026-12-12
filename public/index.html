@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a83232">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.svg">
 <title>RED OWL | Security Centre</title>
 <style>
 * { box-sizing:border-box }
@@ -51,6 +55,8 @@ button {
   cursor:pointer;
 }
 button:disabled { opacity:.5;cursor:wait }
+#install-app { margin-top:12px;background:#d13b3b;font-weight:bold }
+#install-help { font-size:13px }
 pre {
   white-space:pre-wrap;
   overflow-wrap:anywhere;
@@ -67,6 +73,8 @@ footer { text-align:center;padding:25px;color:#82909e }
 <header>
   <h1>🦉 RED OWL</h1>
   <p>PERSONAL CYBERSECURITY CENTRE · VERSION 3.0</p>
+  <button id="install-app" hidden>Install RED OWL App</button>
+  <p id="install-help" class="muted">Use your browser menu to install or add Red Owl to your home screen.</p>
 </header>
 
 <main>
@@ -252,6 +260,37 @@ async function inspectURL() {
   }
 }
 
+
+
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  document.getElementById("install-app").hidden = false;
+});
+
+document.getElementById("install-app").addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById("install-app").hidden = true;
+});
+
+window.addEventListener("appinstalled", () => {
+  document.getElementById("install-app").hidden = true;
+  document.getElementById("install-help").textContent =
+    "RED OWL has been installed on this device.";
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .catch(error => console.error("App setup failed:", error));
+  });
+}
 
 loadStatus();
 loadModules();
