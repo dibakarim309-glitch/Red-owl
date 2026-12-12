@@ -123,7 +123,9 @@ def inspect_endpoint():
 def payment_health():
     stage = "get_environment"
     try:
-        env = request.environ["workers.env"]
+        env = app.config.get("WORKERS_ENV")
+        if env is None:
+            raise RuntimeError("Worker environment unavailable")
 
         stage = "inspect_environment_type"
         env_type = type(env).__name__
@@ -178,4 +180,5 @@ def frontend(path=""):
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        app.config["WORKERS_ENV"] = self.env
         return await wsgi.fetch(app, request, self.env)
