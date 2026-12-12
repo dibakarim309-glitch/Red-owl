@@ -3,6 +3,7 @@ from workers import wsgi
 from pyodide.ffi import run_sync
 
 from red_owl_phishing import inspect_url as inspect
+from red_owl_payments import intasend_request
 
 app = Flask(__name__)
 
@@ -117,6 +118,21 @@ def inspect_endpoint():
         "findings": findings,
         "disclaimer": "Heuristic inspection only; not proof of safety."
     })
+
+@app.get("/api/payment-health")
+def payment_health():
+    try:
+        env = request.environ["workers.env"]
+        return jsonify({
+            "payment_module": "loaded",
+            "publishable_key_configured": bool(env.INTASEND_PUBLISHABLE_KEY),
+            "secret_key_configured": bool(env.INTASEND_SECRET_KEY),
+            "webhook_challenge_configured": bool(env.INTASEND_WEBHOOK_CHALLENGE)
+        })
+    except Exception:
+        app.logger.exception("Payment configuration check failed")
+        return jsonify({"payment_module": "unavailable"}), 503
+
 
 @app.get("/")
 @app.get("/<path:path>")
