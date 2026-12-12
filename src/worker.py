@@ -121,25 +121,39 @@ def inspect_endpoint():
 
 @app.get("/api/payment-health")
 def payment_health():
+    stage = "get_environment"
     try:
         env = request.environ["workers.env"]
 
+        stage = "inspect_environment_type"
+        env_type = type(env).__name__
+
         def configured(name):
             value = getattr(env, name, None)
-            return value is not None and str(value) not in ("", "undefined", "None")
+            return value is not None
+
+        stage = "check_publishable_key"
+        publishable = configured("INTASEND_PUBLISHABLE_KEY")
+
+        stage = "check_secret_key"
+        secret = configured("INTASEND_SECRET_KEY")
+
+        stage = "check_webhook_challenge"
+        challenge = configured("INTASEND_WEBHOOK_CHALLENGE")
 
         return jsonify({
             "payment_module": "loaded",
-            "environment_type": type(env).__name__,
-            "publishable_key_configured": configured("INTASEND_PUBLISHABLE_KEY"),
-            "secret_key_configured": configured("INTASEND_SECRET_KEY"),
-            "webhook_challenge_configured": configured("INTASEND_WEBHOOK_CHALLENGE")
+            "environment_type": env_type,
+            "publishable_key_configured": publishable,
+            "secret_key_configured": secret,
+            "webhook_challenge_configured": challenge
         })
     except Exception as exc:
         app.logger.exception("Payment configuration check failed")
         return jsonify({
             "payment_module": "unavailable",
-            "error_type": type(exc).__name__
+            "error_type": type(exc).__name__,
+            "stage": stage
         }), 503
 
 
