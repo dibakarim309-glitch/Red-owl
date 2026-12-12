@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request, Response
-from workers import wsgi, WorkerEntrypoint
+from workers import wsgi, WorkerEntrypoint, env as worker_env
 from pyodide.ffi import run_sync
 
 from red_owl_phishing import inspect_url as inspect
@@ -186,7 +186,7 @@ class Default(WorkerEntrypoint):
             "INTASEND_WEBHOOK_CHALLENGE",
         ):
             try:
-                app.config[name] = getattr(self.env, name)
+                app.config[name] = getattr(worker_env, name)
             except Exception:
                 app.config[name] = None
 
