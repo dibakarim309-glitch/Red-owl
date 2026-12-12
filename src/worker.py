@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request, Response
-from workers import wsgi
+from workers import wsgi, env as worker_env
 from pyodide.ffi import run_sync
 
 from red_owl_phishing import inspect_url as inspect
@@ -122,7 +122,7 @@ def inspect_endpoint():
 @app.get("/api/payment-health")
 def payment_health():
     try:
-        env = request.environ["workers.env"]
+        env = worker_env
 
         def configured(name):
             value = getattr(env, name, None)
