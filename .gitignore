@@ -1,0 +1,23 @@
+# Python environments and temporary files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Logs and generated reports
+logs/
+**/reports/
+
+# Quarantine and monitoring data
+**/quarantine/
+watch/
+
+# Local configuration and secrets
+config.txt
+.env
+.env.*
+
+# Temporary backups
+*.bak
+*.tmp
