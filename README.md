@@ -1,0 +1,1 @@
+Red-owl security software was developed in Kenya by AbdiKarim a software Engineer , this software helps both personal and business online by preventing them from malicious links and website attacks by scanning a legit sites before exploring it or clicking the links. We are certified to protect your privacy by our guidline and protection.
